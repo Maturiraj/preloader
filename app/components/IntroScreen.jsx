@@ -112,7 +112,7 @@ const OB_DATA = {
 const PLANS = {
   free: {
     feats: [
-      { ic: "📄", name: "Bez računa", desc: "Prvo poglavlje svake skripte i najnoviji ljetni ispit u svakom predmetu" },
+      { ic: "📄", name: "Bez računa", desc: "Prvo poglavlje svake skripte i probni ispit iz HR, MAT, ENG i SOC (ljetni rok 2025.)" },
       { ic: "🎯", name: "Uz besplatni račun", desc: "Sve skripte u cijelosti i svi službeni ispiti uz ocjenu i službene odgovore" },
       { ic: "⚡", name: "Vježba uz račun", desc: "Prva 3 pitanja vježbanja, jedna runda igre dnevno i prag za jedan studij" },
       { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka s datumima ispita" },
@@ -666,6 +666,10 @@ export default function IntroScreen({ onFinish }) {
                 <span className="btn-arr">→</span>
               </button>
             </div>
+
+            <a className="btn-g" href="/discere/gost" style={{ textDecoration: "none" }}>
+              Isprobaj ispit bez računa
+            </a>
 
             <button className="btn-g" onClick={onFinish}>
               Već imam račun? Prijavi se
