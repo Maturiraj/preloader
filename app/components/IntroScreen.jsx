@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useClientState } from "@/lib/hooks/useClientState";
 
 const TICKER = [
   { t: "Matura 2026" },
@@ -49,14 +48,6 @@ const ISPITI = [
   { datum: "26.6.2026", dan: "Pet", predmet: "Vjeronauk / Etika", vrijeme: "14:00" },
 ];
 
-const QUOTES = [
-  '"AI profesor mi je objasnio derivacije bolje nego profesor za 45 min." — Lucija, Zagreb',
-  '"Discere arhiva starih zadataka je hit — vježbaš s pravim pitanjima." — Ana, Rijeka',
-  '"Za MEF pripremu nema boljeg alata. Sve na jednom mjestu." — Mateo, Split',
-  '"Upisala FER. Skripte i kalkulator su mi spasili živce." — Tena, Osijek',
-  '"Bez Maturiraj.hr ne znam kako bih prošla kemiju." — Lara, Zagreb',
-];
-
 const OB_DATA = {
   hrvatski: {
     ic: "📝",
@@ -86,7 +77,7 @@ const OB_DATA = {
     ic: "🧬",
     name: "Biologija",
     title: "Ne uči sve podjednako",
-    tip: "Genetika, stanična dioba i ekosustavi — ta tri poglavlja čine 60%+ ispita. Ne uči sve podjednako, pametno rasporedi.",
+    tip: "Genetika, stanična dioba i ekosustavi — važna su poglavlja i nose puno zadataka. Ne uči sve podjednako, pametno rasporedi.",
   },
   kemija: {
     ic: "⚗️",
@@ -141,7 +132,7 @@ const PLANS = {
   std: {
     feats: [
       { ic: "📄", name: "Sve iz Besplatnog", desc: "Skripte, termini, plan učenja, formule, check lista" },
-      { ic: "🎯", name: "Discere — arhiva zadataka", desc: "Sve mature od 2010. do 2025. — svaki predmet, svaka razina" },
+      { ic: "🎯", name: "Discere — arhiva zadataka", desc: "Zadaci s državnih matura po predmetima i razinama" },
       { ic: "✅", name: "Riješeni odgovori", desc: "Svaki zadatak ima točan odgovor i detaljno objašnjenje" },
       { ic: "⚡", name: "XP i streak sustav", desc: "Zarađuj bodove, prati streak, napreduj po razinama" },
       { ic: "🎯", name: "Simulacija mature", desc: "Pravi uvjeti ispita — vremenski ograničeno, randomizirana pitanja" },
@@ -196,13 +187,8 @@ function dateColor(days) {
 }
 
 export default function IntroScreen({ onFinish }) {
-  const [quoteIndex, setQuoteIndex] = useState(0);
   const [eyebrowIndex, setEyebrowIndex] = useState(0);
   const [daysLeft, setDaysLeft] = useState(getCountdownDays());
-  const [onlineNum, setOnlineNum] = useClientState(() => {
-    const hour = new Date().getHours();
-    return hour >= 8 && hour <= 23 ? 180 + Math.floor(Math.random() * 160) : 40 + Math.floor(Math.random() * 60);
-  }, 220);
   const [obOpen, setObOpen] = useState(false);
   const [obStep, setObStep] = useState(0);
   const [obSelected, setObSelected] = useState(null);
@@ -229,18 +215,13 @@ export default function IntroScreen({ onFinish }) {
     if (daysLeft > 0) msgs.push(`⏳ ${daysLeft} dana do mature`);
     if (nextExam) msgs.push(`📅 ${nextExam.dan} ${nextExam.datum} · ${nextExam.predmet.split("(")[0].trim()}`);
     msgs.push("✅ Skripte besplatno");
-    msgs.push("🤖 AI Profesor dostupan 24/7");
+    msgs.push("🤖 AI Profesor uz Pro plan");
     return msgs;
   }, [daysLeft, nextExam]);
 
   useEffect(() => {
-    const q = setInterval(() => setQuoteIndex((prev) => (prev + 1) % QUOTES.length), 5000);
     const e = setInterval(() => setEyebrowIndex((prev) => (prev + 1) % eyebrowMessages.length), 3000);
     const c = setInterval(() => setDaysLeft(getCountdownDays()), 60000);
-
-    const o = setInterval(() => {
-      setOnlineNum((prev) => Math.max(20, prev + (Math.random() > 0.5 ? 1 : -1) * (Math.random() > 0.85 ? 3 : 1)));
-    }, 4500);
 
     const onMouseLeave = (ev) => {
       if (ev.clientY <= 10) {
@@ -252,10 +233,8 @@ export default function IntroScreen({ onFinish }) {
     document.addEventListener("mouseleave", onMouseLeave);
 
     return () => {
-      clearInterval(q);
       clearInterval(e);
       clearInterval(c);
-      clearInterval(o);
       document.removeEventListener("mouseleave", onMouseLeave);
     };
   }, [eyebrowMessages.length]);
@@ -890,24 +869,6 @@ export default function IntroScreen({ onFinish }) {
 
           <div className="div-line" />
 
-          <div className="social-proof">
-            <div className="sp-avatars">
-              <div className="sp-av visible" style={{ "--c1": "#ff6b2b", "--c2": "#f5c842" }}>A</div>
-              <div className="sp-av visible" style={{ "--c1": "#3ecf6e", "--c2": "#2dcfbe" }}>M</div>
-              <div className="sp-av visible" style={{ "--c1": "#7c5cfc", "--c2": "#4b7bff" }}>T</div>
-              <div className="sp-av visible" style={{ "--c1": "#f5c842", "--c2": "#ff8c30" }}>L</div>
-            </div>
-            <div className="sp-sep" />
-            <div className="sp-stars">★★★★★</div>
-            <div className="sp-text">
-              <strong>1.200+</strong> maturanata se već priprema
-            </div>
-          </div>
-
-          <div className="sp-quote-wrap">
-            <span className="sp-quote">{QUOTES[quoteIndex]}</span>
-          </div>
-
           <div className="cta-group">
             <div className="btn-mag" ref={btnMagRef}>
               <button className="btn-p" onClick={openOB} ref={btnRef}>
@@ -938,13 +899,6 @@ export default function IntroScreen({ onFinish }) {
             <span className="scroll-hint-lbl visible">Saznaj više ↓</span>
             <div className="scroll-hint-line" />
           </div>
-        </div>
-
-        <div className="online-pill">
-          <div className="online-dot" />
-          <span className="online-txt">
-            <span className="online-num">{onlineNum}</span> učenika online
-          </span>
         </div>
 
         <div className={`exit-toast ${exitToast ? "show" : ""}`}>
@@ -1301,8 +1255,6 @@ export default function IntroScreen({ onFinish }) {
 
         .free-badge{position:fixed;left:32px;top:28px;z-index:20;display:inline-flex;align-items:center;gap:6px;font-size:9px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:rgba(62,207,110,.5);animation:up .4s ease 2.4s both;pointer-events:none}
         .free-badge-dot{width:4px;height:4px;border-radius:50%;background:var(--green);box-shadow:0 0 5px rgba(62,207,110,.5);animation:db 2s ease-in-out infinite;flex-shrink:0}
-        .sp-quote-wrap{overflow:hidden;height:14px;margin-top:6px;margin-bottom:12px}
-        .sp-quote{font-size:11px;font-style:italic;color:rgba(228,237,255,.28);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
 
         .cta-group{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:up .6s cubic-bezier(.16,1,.3,1) 1.35s both}
         .btn-mag{display:inline-block}
@@ -1324,20 +1276,8 @@ export default function IntroScreen({ onFinish }) {
         .btn-g:hover{color:rgba(255,200,120,.7)}
         .btn-g:hover::after{transform:scaleX(1);opacity:.5}
 
-        .social-proof{display:flex;align-items:center;gap:16px;margin-bottom:20px;animation:up .5s ease 1.6s both}
-        .sp-avatars{display:flex;align-items:center}
-        .sp-av{width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--c1,#ff6b2b),var(--c2,#f5c842));border:1.5px solid rgba(7,9,15,.8);margin-left:-6px;font-size:10px;display:flex;align-items:center;justify-content:center;opacity:1;transform:scale(1) translateY(0)}
-        .sp-av:first-child{margin-left:0}
-        .sp-text{font-size:11px;color:rgba(228,237,255,.35);letter-spacing:.04em}
         .sp-text strong{color:rgba(228,237,255,.65);font-weight:600}
-        .sp-sep{width:1px;height:12px;background:rgba(228,237,255,.1)}
-        .sp-stars{color:var(--yellow);font-size:10px;letter-spacing:1px}
 
-        .online-pill{position:fixed;left:36px;bottom:48px;z-index:20;display:flex;align-items:center;gap:8px;animation:up .5s ease 2.3s both;pointer-events:none}
-        .online-dot{width:5px;height:5px;border-radius:50%;background:#3ecf6e;box-shadow:0 0 7px rgba(62,207,110,.8);flex-shrink:0;animation:online-pulse 2.4s ease-in-out infinite}
-        @keyframes online-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.5)}}
-        .online-txt{font-size:11px;font-weight:300;color:rgba(228,237,255,.28);letter-spacing:.04em}
-        .online-num{font-family:var(--fh);font-size:13px;font-weight:700;color:rgba(62,207,110,.7);letter-spacing:-.01em}
 
         .side-count{position:fixed;right:36px;bottom:48px;z-index:20;display:flex;flex-direction:column;gap:4px;animation:up .5s ease 2.3s both;pointer-events:none;align-items:flex-end}
         .sc-dot{width:5px;height:5px;border-radius:50%;background:var(--dc,#3ecf6e);box-shadow:0 0 7px var(--dc-glow,rgba(62,207,110,.6));animation:db 2s ease-in-out infinite;margin-bottom:8px;transition:background .8s,box-shadow .8s}
@@ -1492,9 +1432,6 @@ export default function IntroScreen({ onFinish }) {
           .eyebrow{font-size:9px;letter-spacing:.2em}
           .headline{white-space:normal;font-size:clamp(26px,8vw,40px)!important}
           .div-line{margin:10px auto!important;height:32px}
-          .social-proof{flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}
-          .sp-text{font-size:10px}
-          .sp-quote{font-size:10px;max-width:280px}
           .cta-group{gap:10px;width:100%}
           .btn-mag,.btn-p{width:100%;max-width:320px;justify-content:center}
           .btn-p{padding:16px 28px;font-size:14px;cursor:pointer}
@@ -1502,7 +1439,6 @@ export default function IntroScreen({ onFinish }) {
           .btn-what-wrap{width:100%;text-align:center}
           .btn-tooltip{display:none}
           .scroll-hint{margin-top:10px}
-          .online-pill{left:16px;bottom:42px}
           .ticker{height:28px}
           .ticker-item{font-size:9px;padding:0 14px}
           .free-badge{left:16px;top:20px;font-size:8px}
