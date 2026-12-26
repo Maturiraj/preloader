@@ -182,9 +182,6 @@ export default function IntroScreen({ onFinish }) {
   const btnMagRef = useRef(null);
   const btnRef = useRef(null);
   const btnTxtRef = useRef(null);
-  const capWrapRef = useRef(null);
-  const capInnerRef = useRef(null);
-  const logoDotRef = useRef(null);
   const trailCanvasRef = useRef(null);
   const particlesCanvasRef = useRef(null);
   const confettiCanvasRef = useRef(null);
@@ -225,19 +222,10 @@ export default function IntroScreen({ onFinish }) {
     const btnMag = btnMagRef.current;
     const btn = btnRef.current;
     const btnTxt = btnTxtRef.current;
-    const capWrap = capWrapRef.current;
-    const capInner = capInnerRef.current;
 
-    if (!curDot || !spotlight || !btnMag || !btn || !capWrap || !capInner) return;
+    if (!curDot || !spotlight || !btnMag || !btn) return;
 
     let lastMove = 0;
-    let targetRX = 0;
-    let targetRY = 0;
-    let currentRX = 0;
-    let currentRY = 0;
-    let rafId = null;
-    let animating = false;
-
     // Cache button rect — recalculate only on resize, not on every mousemove
     let btnRect = btnMag.getBoundingClientRect();
     const onResize = () => { btnRect = btnMag.getBoundingClientRect(); };
@@ -278,15 +266,6 @@ export default function IntroScreen({ onFinish }) {
         curDot.classList.remove("on-btn");
       }
 
-      targetRY = nx * 22;
-      targetRX = -ny * 14;
-      capWrap.style.transform = `translate(${nx * -8}px,${ny * -5}px)`;
-
-      // Start rAF loop only when there's something to animate
-      if (!animating) {
-        animating = true;
-        rafId = requestAnimationFrame(tick);
-      }
     };
 
     const onBtnEnter = () => {
@@ -299,20 +278,6 @@ export default function IntroScreen({ onFinish }) {
       curDot.classList.remove("on-btn");
     };
 
-    const tick = () => {
-      currentRX += (targetRX - currentRX) * 0.06;
-      currentRY += (targetRY - currentRY) * 0.06;
-      capInner.style.transform = `rotateX(${currentRX}deg) rotateY(${currentRY}deg)`;
-
-      // Stop loop when values are stable (within 0.01deg threshold)
-      if (Math.abs(targetRX - currentRX) < 0.01 && Math.abs(targetRY - currentRY) < 0.01) {
-        animating = false;
-        rafId = null;
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
     window.addEventListener("mousemove", onMove, { passive: true });
     btn.addEventListener("mouseenter", onBtnEnter);
     btn.addEventListener("mouseleave", onBtnLeave);
@@ -322,72 +287,6 @@ export default function IntroScreen({ onFinish }) {
       window.removeEventListener("resize", onResize);
       btn.removeEventListener("mouseenter", onBtnEnter);
       btn.removeEventListener("mouseleave", onBtnLeave);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
-
-  useEffect(() => {
-    const dot = logoDotRef.current;
-    if (!dot) return;
-
-    let rafId;
-    const timeout = setTimeout(() => {
-      const rect = dot.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-
-      const cv = document.createElement("canvas");
-      cv.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:9990";
-      cv.width = window.innerWidth;
-      cv.height = window.innerHeight;
-      document.body.appendChild(cv);
-      const ctx = cv.getContext("2d");
-
-      const COLORS = ["#ff6b2b", "#f5c842", "#ffb347", "#fff", "#ff8c30", "#ffd580"];
-      const pts = [];
-      for (let i = 0; i < 22; i++) {
-        const angle = (i / 22) * Math.PI * 2;
-        const speed = Math.random() * 3.5 + 1.5;
-        pts.push({
-          x: cx,
-          y: cy,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          r: Math.random() * 2.5 + 1,
-          life: 1,
-          decay: Math.random() * 0.025 + 0.018,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        });
-      }
-
-      const draw = () => {
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        let alive = false;
-        for (const p of pts) {
-          if (p.life <= 0) continue;
-          alive = true;
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.08;
-          p.vx *= 0.97;
-          p.life -= p.decay;
-          ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-        if (alive) rafId = requestAnimationFrame(draw);
-        else cv.remove();
-      };
-
-      draw();
-    }, 600);
-
-    return () => {
-      clearTimeout(timeout);
-      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
@@ -489,8 +388,6 @@ export default function IntroScreen({ onFinish }) {
   useEffect(() => {
     const trailCanvas = trailCanvasRef.current;
     const particlesCanvas = particlesCanvasRef.current;
-    const capWrap = capWrapRef.current;
-    const capInner = capInnerRef.current;
 
     if (!trailCanvas || !particlesCanvas) return;
 
@@ -644,59 +541,10 @@ export default function IntroScreen({ onFinish }) {
       rafId = requestAnimationFrame(frame);
     };
 
-    let gyroAttached = false;
-
-    const attachGyro = () => {
-      if (gyroAttached) return;
-      gyroAttached = true;
-
-      const listen = () => {
-        window.addEventListener(
-          "deviceorientation",
-          (e) => {
-            if (!capWrap || !capInner) return;
-
-            const tiltX = Math.max(-25, Math.min(25, e.gamma || 0));
-            const tiltY = Math.max(-25, Math.min(25, (e.beta || 0) - 45));
-
-            capWrap.style.transform = `translate(${tiltX * 0.5}px,${tiltY * 0.4}px)`;
-            capInner.style.transform = `rotateX(${tiltY * 0.6}deg) rotateY(${tiltX * 0.6}deg)`;
-          },
-          { passive: true }
-        );
-      };
-
-      if (
-        typeof window !== "undefined" &&
-        window.DeviceOrientationEvent &&
-        typeof window.DeviceOrientationEvent.requestPermission === "function"
-      ) {
-        window.DeviceOrientationEvent.requestPermission()
-          .then((state) => {
-            if (state === "granted") listen();
-          })
-          .catch(() => {});
-      } else {
-        listen();
-      }
-    };
-
-    const onTouchStart = () => {
-      attachGyro();
-      document.removeEventListener("touchstart", onTouchStart);
-    };
-
     resize();
     window.addEventListener("resize", resize, { passive: true });
     window.addEventListener("mousemove", onMove, { passive: true });
     document.addEventListener("visibilitychange", onVisibility);
-
-    if ("ontouchstart" in window) {
-      document.addEventListener("touchstart", onTouchStart, {
-        once: true,
-        passive: true,
-      });
-    }
 
     rafId = requestAnimationFrame(frame);
 
@@ -704,7 +552,6 @@ export default function IntroScreen({ onFinish }) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMove);
       document.removeEventListener("visibilitychange", onVisibility);
-      document.removeEventListener("touchstart", onTouchStart);
       clearTimeout(idleTimeout);
       if (rafId) cancelAnimationFrame(rafId);
     };
@@ -754,32 +601,6 @@ export default function IntroScreen({ onFinish }) {
           <div className="au au3" />
         </div>
 
-        <div className="cap-wrap" ref={capWrapRef}>
-          <div className="cap-inner" ref={capInnerRef}>
-            <svg viewBox="0 0 220 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <ellipse cx="108" cy="185" rx="62" ry="9" fill="rgba(0,0,0,.18)" />
-              <path d="M76 112 Q76 148 108 152 Q140 148 140 112 L140 100 Q140 114 108 116 Q76 114 76 100 Z" fill="#c94010" />
-              <ellipse cx="108" cy="100" rx="32" ry="9" fill="#e05020" />
-              <path d="M76 100 Q76 114 108 116 Q92 114 84 108 L76 100 Z" fill="rgba(0,0,0,.15)" />
-              <path d="M18 82 L108 110 L198 82 L108 54 Z" fill="#cc4010" />
-              <path d="M18 74 L108 46 L198 74 L108 102 Z" fill="#ff6b2b" />
-              <path d="M62 57 L108 46 L154 57 L108 74 Z" fill="rgba(255,255,255,.22)" />
-              <path d="M18 74 L108 102 L108 110 L18 82 Z" fill="#b83a0e" />
-              <path d="M198 74 L108 102 L108 110 L198 82 Z" fill="#d44818" />
-              <circle cx="108" cy="72" r="6" fill="#b83a0e" />
-              <circle cx="108" cy="72" r="3.5" fill="#ff8c52" />
-              <path d="M112 74 Q148 68 162 82 Q172 94 168 118" stroke="#f5c842" strokeWidth="3" strokeLinecap="round" fill="none" />
-              <circle cx="168" cy="118" r="5" fill="#cc9900" />
-              <circle cx="168" cy="118" r="3" fill="#f5c842" />
-              <line x1="164" y1="122" x2="158" y2="148" stroke="#f5c842" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="167" y1="123" x2="165" y2="150" stroke="#e8b400" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="170" y1="122" x2="172" y2="148" stroke="#f5c842" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="173" y1="120" x2="178" y2="145" stroke="#e8b400" strokeWidth="2" strokeLinecap="round" />
-              <ellipse cx="168" cy="150" rx="10" ry="5" fill="#cc9900" opacity=".6" />
-            </svg>
-          </div>
-        </div>
-
         <div className="grain" />
         <div className="vignette" />
         <div className="bg-a" />
@@ -820,21 +641,7 @@ export default function IntroScreen({ onFinish }) {
 
         <div className="center">
           <div className="logo">
-            <div className="logo-mark">
-              <div className="logo-dot" ref={logoDotRef} />
-              <div className="logo-ring" />
-              <div className="logo-burst">
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-                <div className="burst-ray" />
-              </div>
-            </div>
-            <span className="logo-name">maturiraj.hr</span>
+            <img className="logo-img" src="/brand/logo-tamna-podloga.svg" alt="maturiraj.hr" width="400" height="94" />
           </div>
 
           <div className="eyebrow-wrap">
@@ -1096,31 +903,6 @@ export default function IntroScreen({ onFinish }) {
 
         .confetti-canvas{position:fixed;inset:0;pointer-events:none;z-index:400;opacity:0;transition:opacity .1s}
 
-        .cap-wrap{
-          position:fixed;top:24%;right:5%;width:145px;z-index:55;pointer-events:none;
-          perspective:600px;transform-style:preserve-3d;
-          filter:drop-shadow(0 20px 50px rgba(255,107,43,.5)) drop-shadow(0 0 80px rgba(255,107,43,.2));
-          animation:cap-throw 1.1s cubic-bezier(.16,1,.3,1) .1s both;
-        }
-        .cap-inner{
-          width:100%;transform-style:preserve-3d;
-          animation:cap-float3d 6s ease-in-out infinite 1.3s;
-          transition:transform .15s ease-out;
-        }
-        @keyframes cap-throw{
-          0%{opacity:0;transform:translateY(-140px) rotate3d(1,.3,0,60deg) scale(.7)}
-          60%{transform:translateY(18px) rotate3d(1,.3,0,-8deg) scale(1.04)}
-          80%{transform:translateY(-8px) rotate3d(1,.3,0,4deg) scale(.98)}
-          100%{opacity:1;transform:translateY(0) rotate3d(0,0,0,0deg) scale(1)}
-        }
-        @keyframes cap-float3d{
-          0%{transform:translateY(0) rotateX(0deg) rotateY(-4deg) rotateZ(-2deg)}
-          25%{transform:translateY(-10px) rotateX(4deg) rotateY(2deg) rotateZ(-1deg)}
-          50%{transform:translateY(-18px) rotateX(2deg) rotateY(6deg) rotateZ(1deg)}
-          75%{transform:translateY(-8px) rotateX(-2deg) rotateY(0deg) rotateZ(-1deg)}
-          100%{transform:translateY(0) rotateX(0deg) rotateY(-4deg) rotateZ(-2deg)}
-        }
-
         .aurora{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
         .au{position:absolute;border-radius:50%;filter:blur(60px)}
         .au1{width:110vw;height:35vh;top:4%;left:-8%;background:linear-gradient(90deg,transparent 0%,rgba(45,207,190,.045) 15%,rgba(255,107,43,.065) 42%,rgba(245,200,66,.055) 65%,rgba(124,92,252,.03) 85%,transparent 100%);animation:au1 18s ease-in-out infinite}
@@ -1179,29 +961,7 @@ export default function IntroScreen({ onFinish }) {
         }
 
         .logo{display:flex;align-items:center;gap:14px;margin-bottom:28px;animation:up .5s cubic-bezier(.16,1,.3,1) .1s both}
-        .logo-mark{position:relative;width:10px;height:10px}
-        .logo-dot{position:absolute;inset:0;border-radius:50%;background:var(--orange);box-shadow:0 0 14px rgba(255,107,43,.9);transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s}
-        .logo:hover .logo-dot{transform:scale(1.4);box-shadow:0 0 22px rgba(255,107,43,1),0 0 40px rgba(255,107,43,.4)}
-        .logo-ring{position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,107,43,.3);animation:rp 3s ease-in-out infinite}
-        @keyframes rp{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(2);opacity:0}}
-        .logo-name{
-          font-family:'Playfair Display',var(--fh);font-size:58px;font-weight:900;letter-spacing:-.03em;line-height:1.25;padding-bottom:.08em;
-          background:linear-gradient(110deg,#ff6b2b 0%,#f5c842 40%,#ff8c30 65%,#f5c842 85%,#ff6b2b 100%);
-          -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300%;
-          animation:hs 5s ease-in-out infinite 1s;opacity:.9;
-        }
-        .logo-burst{position:absolute;inset:-18px;pointer-events:none}
-        .burst-ray{position:absolute;top:50%;left:50%;width:1px;height:10px;background:linear-gradient(to top,rgba(255,107,43,.7),transparent);transform-origin:bottom center;opacity:0;border-radius:1px}
-        .logo:hover .burst-ray{animation:ray-out .4s cubic-bezier(.16,1,.3,1) both}
-        .burst-ray:nth-child(1){transform:translateX(-50%) rotate(0deg) translateY(-100%);animation-delay:.00s}
-        .burst-ray:nth-child(2){transform:translateX(-50%) rotate(45deg) translateY(-100%);animation-delay:.03s}
-        .burst-ray:nth-child(3){transform:translateX(-50%) rotate(90deg) translateY(-100%);animation-delay:.06s}
-        .burst-ray:nth-child(4){transform:translateX(-50%) rotate(135deg) translateY(-100%);animation-delay:.03s}
-        .burst-ray:nth-child(5){transform:translateX(-50%) rotate(180deg) translateY(-100%);animation-delay:.00s}
-        .burst-ray:nth-child(6){transform:translateX(-50%) rotate(225deg) translateY(-100%);animation-delay:.03s}
-        .burst-ray:nth-child(7){transform:translateX(-50%) rotate(270deg) translateY(-100%);animation-delay:.06s}
-        .burst-ray:nth-child(8){transform:translateX(-50%) rotate(315deg) translateY(-100%);animation-delay:.03s}
-        @keyframes ray-out{0%{opacity:0;height:0}30%{opacity:1;height:10px}100%{opacity:0;height:14px}}
+        .logo-img{width:400px;max-width:100%;height:auto}
 
         .eyebrow-wrap{overflow:hidden;height:16px;margin-bottom:36px;animation:up .5s cubic-bezier(.16,1,.3,1) .35s both}
         .eyebrow{font-size:10px;font-weight:400;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,107,43,.8);display:block}
@@ -1395,7 +1155,6 @@ export default function IntroScreen({ onFinish }) {
         .modal-login:hover{color:rgba(228,237,255,.6)}
 
         @media(max-width:860px){
-          .cap-wrap{width:120px;right:3%;top:20%}
           .next-exam{display:none}
         }
 
@@ -1403,12 +1162,10 @@ export default function IntroScreen({ onFinish }) {
           html, body { cursor: auto; }
           .cur-dot,.cv-trail{display:none}
           .co,.vl,.side-count,.next-exam,.hl{display:none}
-          .cap-wrap{display:none}
           .vignette{background:radial-gradient(ellipse 100% 100% at 50% 50%,transparent 30%,rgba(7,9,15,.6) 70%,rgba(7,9,15,.95) 100%)}
           .center{padding:0 20px;max-width:100%;width:100%}
           .logo{margin-bottom:12px}
-          .logo-name{font-size:clamp(32px,10vw,52px)!important}
-          .logo-mark{width:8px;height:8px}
+          .logo-img{width:280px}
           .eyebrow-wrap{margin-bottom:10px}
           .eyebrow{font-size:9px;letter-spacing:.2em}
           .headline{white-space:normal;font-size:clamp(26px,8vw,40px)!important}
