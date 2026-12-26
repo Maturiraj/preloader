@@ -113,6 +113,7 @@ const PLANS = {
   free: {
     feats: [
       { ic: "📄", name: "Skripte", desc: "Svi predmeti državne mature — potpuno besplatno, bez registracije" },
+      { ic: "🎯", name: "Discere ispiti (uz prijavu)", desc: "Izvorna pitanja i službeni odgovori nakon predaje" },
       { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka s datumima ispita" },
       { ic: "🔢", name: "Formule", desc: "Zbirka formula po predmetima — uvijek dostupno" },
       { ic: "🎯", name: "Bodovni kalkulator", desc: "Izračunaj koliko bodova trebaš za željeni studij" },
