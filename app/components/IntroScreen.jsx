@@ -1185,7 +1185,7 @@ export default function IntroScreen({ onFinish }) {
         .logo-ring{position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(255,107,43,.3);animation:rp 3s ease-in-out infinite}
         @keyframes rp{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(2);opacity:0}}
         .logo-name{
-          font-family:'Playfair Display',var(--fh);font-size:58px;font-weight:900;letter-spacing:-.03em;line-height:1;
+          font-family:'Playfair Display',var(--fh);font-size:58px;font-weight:900;letter-spacing:-.03em;line-height:1.25;padding-bottom:.08em;
           background:linear-gradient(110deg,#ff6b2b 0%,#f5c842 40%,#ff8c30 65%,#f5c842 85%,#ff6b2b 100%);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300%;
           animation:hs 5s ease-in-out infinite 1s;opacity:.9;
@@ -1206,14 +1206,15 @@ export default function IntroScreen({ onFinish }) {
         .eyebrow-wrap{overflow:hidden;height:16px;margin-bottom:36px;animation:up .5s cubic-bezier(.16,1,.3,1) .35s both}
         .eyebrow{font-size:10px;font-weight:400;letter-spacing:.28em;text-transform:uppercase;color:rgba(255,107,43,.8);display:block}
         .headline{
-          font-family:'Playfair Display',var(--fh);font-size:41px;font-weight:900;line-height:1;letter-spacing:-.03em;white-space:nowrap;text-align:center;
+          font-family:'Playfair Display',var(--fh);font-size:41px;font-weight:900;line-height:1.25;letter-spacing:-.03em;white-space:nowrap;text-align:center;
         }
         .h-l1{
+          padding-bottom:.08em;
           display:block;background:linear-gradient(110deg,#e4edff 0%,rgba(228,237,255,.9) 40%,rgba(255,200,140,.7) 75%,rgba(245,200,66,.5) 100%);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:up .8s cubic-bezier(.16,1,.3,1) .55s both
         }
         .h-italic{
-          font-style:italic;font-weight:700;background:linear-gradient(110deg,#fff 0%,rgba(255,200,100,.95) 30%,rgba(245,200,66,1) 55%,rgba(255,140,50,.95) 80%,#fff 100%);
+          font-style:italic;font-weight:700;padding:0 .08em .12em;background:linear-gradient(110deg,#fff 0%,rgba(255,200,100,.95) 30%,rgba(245,200,66,1) 55%,rgba(255,140,50,.95) 80%,#fff 100%);
           -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;background-size:300%;animation:hs 5s ease-in-out infinite 1.5s
         }
         @keyframes hs{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
