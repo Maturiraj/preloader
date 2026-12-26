@@ -810,7 +810,7 @@ export default function IntroScreen({ onFinish }) {
           Skripte i termini besplatno zauvijek
         </div>
 
-        <div className="next-exam" style={{ display: nextExam ? "flex" : "none" }}>
+        <div className="next-exam" style={{ display: nextExam ? undefined : "none" }}>
           <div className="ne-label">Sljedeći ispit</div>
           <div className="ne-dot" />
           <div className="ne-date">{nextExam ? `${nextExam.dan}, ${nextExam.datum}` : "—"}</div>
