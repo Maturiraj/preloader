@@ -1,6 +1,7 @@
 "use client";
 
 import calendar from "@/content/termini/matura-2027.json";
+import { PLANS as PRICES } from "@/lib/billing/plans";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -113,8 +114,8 @@ const PLANS = {
     feats: [
       { ic: "📄", name: "Skripte", desc: "Svi predmeti državne mature — potpuno besplatno, bez registracije" },
       { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka s datumima ispita" },
-      { ic: "📋", name: "Plan učenja", desc: "Osnovni tjedni plan pripreme za maturu" },
       { ic: "🔢", name: "Formule", desc: "Zbirka formula po predmetima — uvijek dostupno" },
+      { ic: "🎯", name: "Bodovni kalkulator", desc: "Izračunaj koliko bodova trebaš za željeni studij" },
       { ic: "✅", name: "Check lista", desc: "Prati što si savladao, što još trebaš ponoviti" },
     ],
     btn: "Počni besplatno →",
@@ -122,24 +123,25 @@ const PLANS = {
   },
   std: {
     feats: [
-      { ic: "📄", name: "Sve iz Besplatnog", desc: "Skripte, termini, plan učenja, formule, check lista" },
-      { ic: "🎯", name: "Discere — arhiva zadataka", desc: "Zadaci s državnih matura po predmetima i razinama" },
-      { ic: "✅", name: "Riješeni odgovori", desc: "Svaki zadatak ima točan odgovor i detaljno objašnjenje" },
+      { ic: "📄", name: "Sve iz Besplatnog", desc: "Skripte, termini, formule, check lista" },
+      { ic: "🎯", name: "Discere — arhiva zadataka", desc: "Svi predmeti — zadaci s državnih matura po razinama" },
+      { ic: "✅", name: "Objašnjenja zadataka", desc: "Zašto je odgovor točan, korak po korak" },
+      { ic: "➕", name: "Dodatni zadaci", desc: "Više vježbe uz ispitne zadatke" },
+      { ic: "📋", name: "Plan učenja", desc: "Tjedni plan pripreme za maturu" },
       { ic: "⚡", name: "XP i streak sustav", desc: "Zarađuj bodove, prati streak, napreduj po razinama" },
       { ic: "🎯", name: "Simulacija mature", desc: "Pravi uvjeti ispita — vremenski ograničeno, randomizirana pitanja" },
-      { ic: "📊", name: "Statistike po temama", desc: "Vidi točno gdje si najslabiji i što trebaš ponoviti" },
     ],
     btn: "Odaberi Standard →",
     btnCls: "std",
   },
   pro: {
     feats: [
-      { ic: "🎯", name: "Sve iz Standarda", desc: "Discere arhiva, simulacije, statistike, XP sustav" },
+      { ic: "🎯", name: "Sve iz Standarda", desc: "Svi predmeti, objašnjenja, dodatni zadaci, plan" },
+      { ic: "📊", name: "Statistike po temama", desc: "Vidi točno gdje si najslabiji i što trebaš ponoviti" },
       { ic: "🤖", name: "AI Profesor", desc: "Postavi pitanje o gradivu — odgovara na hrvatskom, 24/7" },
       { ic: "📊", name: "Adaptivni plan učenja", desc: "Plan koji se prilagođava tvom napretku i slabim točkama" },
       { ic: "🏛", name: "Prijemni ispiti", desc: "MEF, FER, Pravni, Arhitektonski, Ekonomski, Stomatološki" },
-      { ic: "🎯", name: "Bodovni kalkulator", desc: "Izračunaj koliko bodova trebaš za željeni studij" },
-      { ic: "👨‍👩‍👧", name: "Roditeljski dashboard", desc: "Roditelji prate napredak učenika u realnom vremenu" },
+      { ic: "👨‍👩‍👧", name: "Roditeljski dashboard", desc: "Uvid roditelja u napredak učenika (uskoro)" },
     ],
     btn: "Odaberi Pro →",
     btnCls: "pro",
@@ -1008,11 +1010,11 @@ export default function IntroScreen({ onFinish }) {
               </button>
               <button className={`plan-tab ${activePlan === "std" ? "active-std" : ""}`} onClick={() => setActivePlan("std")}>
                 <span className="pt-name">Standard</span>
-                <span className="pt-price">9,99 €/mj</span>
+                <span className="pt-price">{PRICES.starter.priceLabel}</span>
               </button>
               <button className={`plan-tab ${activePlan === "pro" ? "active-pro" : ""}`} onClick={() => setActivePlan("pro")}>
                 <span className="pt-name">Pro</span>
-                <span className="pt-price">19,99 €/mj</span>
+                <span className="pt-price">{PRICES.pro.priceLabel}</span>
               </button>
             </div>
 
@@ -1032,7 +1034,7 @@ export default function IntroScreen({ onFinish }) {
               <button className={`modal-btn ${plan.btnCls}`} onClick={finishAndClose}>
                 {plan.btn}
               </button>
-              <div className="modal-discount">Uz godišnju pretplatu do 30% jeftinije</div>
+              <div className="modal-discount">Pro postoji i kao godišnja pretplata</div>
               <button className="modal-login" onClick={onFinish}>
                 Već imam račun? Prijavi se
               </button>
