@@ -1,7 +1,7 @@
 "use client";
 
 import calendar from "@/content/termini/matura-2027.json";
-import { PLANS as PRICES } from "@/lib/billing/plans";
+import { getPrice, PLANS as PRICES } from "@/lib/billing/plans";
 
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -842,7 +842,7 @@ export default function IntroScreen({ onFinish }) {
               <button className={`modal-btn ${plan.btnCls}`} onClick={finishAndClose}>
                 {plan.btn}
               </button>
-              <div className="modal-discount">Pro postoji i kao godišnja pretplata</div>
+              <div className="modal-discount">{getPrice("starter", "yearly") ? "Standard i Pro postoje i kao godišnja pretplata" : "Pro postoji i kao godišnja pretplata"}</div>
               <button className="modal-login" onClick={onFinish}>
                 Već imam račun? Prijavi se
               </button>
