@@ -112,11 +112,11 @@ const OB_DATA = {
 const PLANS = {
   free: {
     feats: [
-      { ic: "📄", name: "Skripte", desc: "Svi predmeti državne mature — potpuno besplatno, bez registracije" },
-      { ic: "🎯", name: "Discere ispiti (uz prijavu)", desc: "Izvorna pitanja i službeni odgovori nakon predaje" },
+      { ic: "📄", name: "Bez računa", desc: "Prvo poglavlje svake skripte i najnoviji ljetni ispit u svakom predmetu" },
+      { ic: "🎯", name: "Uz besplatni račun", desc: "Sve skripte u cijelosti i svi službeni ispiti uz ocjenu i službene odgovore" },
+      { ic: "⚡", name: "Vježba uz račun", desc: "Prva 3 pitanja vježbanja, jedna runda igre dnevno i prag za jedan studij" },
       { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka s datumima ispita" },
-      { ic: "🔢", name: "Formule", desc: "Zbirka formula po predmetima — uvijek dostupno" },
-      { ic: "🎯", name: "Bodovni kalkulator", desc: "Izračunaj koliko bodova trebaš za željeni studij" },
+      { ic: "🔢", name: "Formule", desc: "Zbirka formula po predmetima" },
       { ic: "✅", name: "Check lista", desc: "Prati što si savladao, što još trebaš ponoviti" },
     ],
     btn: "Počni besplatno →",
@@ -124,25 +124,25 @@ const PLANS = {
   },
   std: {
     feats: [
-      { ic: "📄", name: "Sve iz Besplatnog", desc: "Skripte, termini, formule, check lista" },
-      { ic: "🎯", name: "Discere — arhiva zadataka", desc: "Svi predmeti — zadaci s državnih matura po razinama" },
-      { ic: "✅", name: "Objašnjenja zadataka", desc: "Zašto je odgovor točan, korak po korak" },
-      { ic: "➕", name: "Dodatni zadaci", desc: "Više vježbe uz ispitne zadatke" },
-      { ic: "📋", name: "Plan učenja", desc: "Tjedni plan pripreme za maturu" },
-      { ic: "⚡", name: "XP i streak sustav", desc: "Zarađuj bodove, prati streak, napreduj po razinama" },
-      { ic: "🎯", name: "Simulacija mature", desc: "Pravi uvjeti ispita — vremenski ograničeno, randomizirana pitanja" },
+      { ic: "📄", name: "Sve iz Besplatnog", desc: "Za sve predmete" },
+      { ic: "✅", name: "Razrada i objašnjenja", desc: "Razrada ispita i objašnjenja zadataka" },
+      { ic: "➕", name: "Puno vježbanje", desc: "Više od prva 3 pitanja" },
+      { ic: "📋", name: "Plan i napredak", desc: "Spremanje plana učenja i praćenje napretka" },
+      { ic: "🎯", name: "Kalkulator i prijemni izračun", desc: "Za sve studije" },
+      { ic: "📊", name: "Usporedba studija", desc: "I popis gradiva" },
     ],
     btn: "Odaberi Standard →",
     btnCls: "std",
   },
   pro: {
     feats: [
-      { ic: "🎯", name: "Sve iz Standarda", desc: "Svi predmeti, objašnjenja, dodatni zadaci, plan" },
-      { ic: "📊", name: "Statistike po temama", desc: "Vidi točno gdje si najslabiji i što trebaš ponoviti" },
-      { ic: "🤖", name: "AI Profesor", desc: "Postavi pitanje o gradivu — odgovara na hrvatskom, 24/7" },
-      { ic: "📊", name: "Adaptivni plan učenja", desc: "Plan koji se prilagođava tvom napretku i slabim točkama" },
-      { ic: "🏛", name: "Prijemni ispiti", desc: "MEF, FER, Pravni, Arhitektonski, Ekonomski, Stomatološki" },
-      { ic: "👨‍👩‍👧", name: "Roditeljski dashboard", desc: "Uvid roditelja u napredak učenika (uskoro)" },
+      { ic: "🎯", name: "Sve iz Standarda", desc: "Svi predmeti" },
+      { ic: "🤖", name: "AI Profesor i AI funkcije", desc: "Pitanja o gradivu na hrvatskom" },
+      { ic: "📋", name: "Prilagodljivi plan", desc: "Plan koji prati tvoj napredak" },
+      { ic: "🏛", name: "Priprema za prijemni", desc: "Priprema za prijemne ispite" },
+      { ic: "📊", name: "Napredna statistika", desc: "Vidi gdje si najslabiji" },
+      { ic: "🧭", name: "Atlas", desc: "Uključen u Pro" },
+      { ic: "👨‍👩‍👧", name: "Roditeljski uvid", desc: "Uvid roditelja u napredak učenika (uskoro)" },
     ],
     btn: "Odaberi Pro →",
     btnCls: "pro",
@@ -194,7 +194,7 @@ export default function IntroScreen({ onFinish }) {
     const msgs = [`Matura · ${GODINA} · Hrvatska`];
     if (daysLeft > 0) msgs.push(`⏳ ${daysLeft} dana do mature`);
     if (nextExam) msgs.push(`📅 ${nextExam.dan} ${nextExam.datum} · ${nextExam.predmet.split("(")[0].trim()}`);
-    msgs.push("✅ Skripte besplatno");
+    msgs.push("✅ Skripte uz besplatni račun");
     msgs.push("🤖 AI Profesor uz Pro plan");
     return msgs;
   }, [daysLeft, nextExam]);
@@ -631,7 +631,7 @@ export default function IntroScreen({ onFinish }) {
 
         <div className="free-badge">
           <div className="free-badge-dot" />
-          Skripte i termini besplatno zauvijek
+          Sve skripte uz besplatni račun
         </div>
 
         <div className="next-exam" style={{ display: nextExam ? undefined : "none" }}>
@@ -694,7 +694,7 @@ export default function IntroScreen({ onFinish }) {
         <div className={`exit-toast ${exitToast ? "show" : ""}`}>
           <span style={{ fontSize: 18 }}>🎓</span>
           <div className="exit-toast-text">
-            Čekaj — <span>skripte su besplatne!</span> Bez registracije.
+            Čekaj — <span>prvo poglavlje</span> svake skripte otvoreno je bez računa.
           </div>
           <button className="exit-toast-btn" onClick={onFinish}>Preuzmi →</button>
           <button className="exit-toast-close" onClick={() => setExitToast(false)}>✕</button>
