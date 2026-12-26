@@ -1,9 +1,14 @@
 "use client";
 
+import calendar from "@/content/termini/matura-2027.json";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 
+const GODINA = calendar.sessions.prvi.exams[0].slice(0, 4);
+const DANI = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
+
 const TICKER = [
-  { t: "Matura 2026" },
+  { t: `Matura ${GODINA}` },
   { t: "AI Profesor", badge: "hot" },
   { t: "Ispitni termini" },
   { t: "Bodovni kalkulator", badge: "novo" },
@@ -20,33 +25,19 @@ const TICKER = [
   { t: "maturiraj.hr" },
 ];
 
-const ISPITI = [
-  { datum: "1.6.2026", dan: "Pon", predmet: "Češki / Mađarski / Srpski / Tal. (test)", vrijeme: "09:00" },
-  { datum: "2.6.2026", dan: "Uto", predmet: "Češki / Mađarski / Srpski / Tal. (esej)", vrijeme: "09:00" },
-  { datum: "3.6.2026", dan: "Sri", predmet: "Biologija", vrijeme: "09:00" },
-  { datum: "3.6.2026", dan: "Sri", predmet: "Geografija", vrijeme: "14:00" },
-  { datum: "8.6.2026", dan: "Pon", predmet: "Španjolski / Latinski", vrijeme: "09:00" },
-  { datum: "9.6.2026", dan: "Uto", predmet: "Njemački jezik", vrijeme: "09:00" },
-  { datum: "9.6.2026", dan: "Uto", predmet: "Filozofija", vrijeme: "14:00" },
-  { datum: "10.6.2026", dan: "Sri", predmet: "Talijanski jezik", vrijeme: "09:00" },
-  { datum: "10.6.2026", dan: "Sri", predmet: "Likovna umjetnost", vrijeme: "14:00" },
-  { datum: "11.6.2026", dan: "Čet", predmet: "Francuski jezik", vrijeme: "09:00" },
-  { datum: "11.6.2026", dan: "Čet", predmet: "Grčki jezik", vrijeme: "14:00" },
-  { datum: "15.6.2026", dan: "Pon", predmet: "Hrvatski jezik (test + sažetak)", vrijeme: "09:00" },
-  { datum: "16.6.2026", dan: "Uto", predmet: "Hrvatski jezik (esej)", vrijeme: "09:00" },
-  { datum: "17.6.2026", dan: "Sri", predmet: "Politika i gospodarstvo", vrijeme: "09:00" },
-  { datum: "17.6.2026", dan: "Sri", predmet: "Povijest", vrijeme: "14:00" },
-  { datum: "18.6.2026", dan: "Čet", predmet: "Fizika", vrijeme: "09:00" },
-  { datum: "18.6.2026", dan: "Čet", predmet: "Logika", vrijeme: "14:00" },
-  { datum: "19.6.2026", dan: "Pet", predmet: "Engleski jezik", vrijeme: "09:00" },
-  { datum: "23.6.2026", dan: "Uto", predmet: "Psihologija", vrijeme: "09:00" },
-  { datum: "23.6.2026", dan: "Uto", predmet: "Informatika", vrijeme: "14:00" },
-  { datum: "24.6.2026", dan: "Sri", predmet: "Kemija", vrijeme: "09:00" },
-  { datum: "24.6.2026", dan: "Sri", predmet: "Sociologija", vrijeme: "14:00" },
-  { datum: "25.6.2026", dan: "Čet", predmet: "Matematika (viša i osnovna razina)", vrijeme: "09:00" },
-  { datum: "26.6.2026", dan: "Pet", predmet: "Glazbena umjetnost", vrijeme: "09:00" },
-  { datum: "26.6.2026", dan: "Pet", predmet: "Vjeronauk / Etika", vrijeme: "14:00" },
-];
+// Datumi dolaze iz kalendara ispita, ne upisuju se ručno.
+const ISPITI = calendar.events
+  .map((e) => {
+    const [g, m, d] = e.localDate.split("-").map(Number);
+    return {
+      datum: `${d}.${m}.${g}`,
+      dan: DANI[new Date(Date.UTC(g, m - 1, d)).getUTCDay()],
+      predmet: e.title,
+      vrijeme: e.startsAtLocal,
+      kada: new Date(g, m - 1, d, ...e.startsAtLocal.split(":").map(Number)),
+    };
+  })
+  .sort((a, b) => a.kada - b.kada);
 
 const OB_DATA = {
   hrvatski: {
@@ -121,7 +112,7 @@ const PLANS = {
   free: {
     feats: [
       { ic: "📄", name: "Skripte", desc: "Svi predmeti državne mature — potpuno besplatno, bez registracije" },
-      { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka 2026. s točnim datumima" },
+      { ic: "📅", name: "Ispitni termini", desc: "Kalendar ljetnog i jesenskog roka s datumima ispita" },
       { ic: "📋", name: "Plan učenja", desc: "Osnovni tjedni plan pripreme za maturu" },
       { ic: "🔢", name: "Formule", desc: "Zbirka formula po predmetima — uvijek dostupno" },
       { ic: "✅", name: "Check lista", desc: "Prati što si savladao, što još trebaš ponoviti" },
@@ -155,28 +146,17 @@ const PLANS = {
   },
 };
 
-function parseExamDate(item) {
-  const [d, m, y] = item.datum.split(".");
-  const [h, min] = item.vrijeme.split(":");
-  return new Date(Number(y), Number(m) - 1, Number(d), Number(h), Number(min));
-}
-
 function getNextExam() {
   const now = new Date();
-  for (const isp of ISPITI) {
-    const dt = parseExamDate(isp);
-    if (dt >= now) {
-      const diff = Math.ceil((dt - now) / 86400000);
-      return { ...isp, dt, diff };
-    }
-  }
-  return null;
+  return ISPITI.find((isp) => isp.kada >= now) ?? null;
 }
 
+// Dani do početka sljedećeg roka; 0 dok rok traje ili kad budućih rokova nema.
 function getCountdownDays() {
-  const diff = new Date("2026-06-01") - new Date();
-  if (diff <= 0) return 0;
-  return Math.floor(diff / 86400000);
+  const now = new Date();
+  const rok = Object.values(calendar.sessions).find((r) => new Date(`${r.exams[1]}T23:59:59`) >= now);
+  if (!rok) return 0;
+  return Math.max(0, Math.ceil((new Date(`${rok.exams[0]}T00:00:00`) - now) / 86400000));
 }
 
 function dateColor(days) {
@@ -211,7 +191,7 @@ export default function IntroScreen({ onFinish }) {
 
   const nextExam = useMemo(() => getNextExam(), []);
   const eyebrowMessages = useMemo(() => {
-    const msgs = ["Matura · 2026 · Hrvatska"];
+    const msgs = [`Matura · ${GODINA} · Hrvatska`];
     if (daysLeft > 0) msgs.push(`⏳ ${daysLeft} dana do mature`);
     if (nextExam) msgs.push(`📅 ${nextExam.dan} ${nextExam.datum} · ${nextExam.predmet.split("(")[0].trim()}`);
     msgs.push("✅ Skripte besplatno");
@@ -818,7 +798,7 @@ export default function IntroScreen({ onFinish }) {
 
         <div className="topbar" />
 
-        <div className="side-count" style={{ "--dc": dc.color, "--dc-glow": dc.glow, "--dc-txt": dc.txt }}>
+        <div className="side-count" style={{ display: daysLeft > 0 ? undefined : "none", "--dc": dc.color, "--dc-glow": dc.glow, "--dc-txt": dc.txt }}>
           <div className="sc-dot" />
           <div className="sc-num">{String(daysLeft).padStart(2, "0")}</div>
           <div className="sc-lbl" style={{ color: dc.txt }}>{scLbl}</div>
@@ -830,7 +810,7 @@ export default function IntroScreen({ onFinish }) {
           Skripte i termini besplatno zauvijek
         </div>
 
-        <div className="next-exam" style={{ display: nextExam ? "flex" : "none" }}>
+        <div className="next-exam" style={{ display: nextExam ? undefined : "none" }}>
           <div className="ne-label">Sljedeći ispit</div>
           <div className="ne-dot" />
           <div className="ne-date">{nextExam ? `${nextExam.dan}, ${nextExam.datum}` : "—"}</div>
